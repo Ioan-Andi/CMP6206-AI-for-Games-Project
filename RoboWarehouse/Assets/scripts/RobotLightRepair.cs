@@ -140,30 +140,54 @@ public class RobotLightRepair : MonoBehaviour
         }
 
         targetLight = closest;
+
+        if (targetLight != null)
+        {
+            Debug.Log("Detected broken light: " + targetLight.name);
+        }
     }
+
 
     bool HasLineOfSight(RandomLight light, Vector3 origin)
     {
         Vector3 direction = light.transform.position - origin;
         float distance = direction.magnitude;
-        if (distance < 0.001f) return true;
 
-        RaycastHit[] hits = Physics.RaycastAll(origin, direction / distance,
-            distance, obstacleMask, QueryTriggerInteraction.Ignore);
+        if (distance < 0.001f)
+            return true;
+
+        RaycastHit[] hits = Physics.RaycastAll(
+            origin,
+            direction.normalized,
+            distance,
+            obstacleMask,
+            QueryTriggerInteraction.Ignore
+        );
 
         foreach (RaycastHit hit in hits)
         {
-            // ignores the robots own colliders and the target light colliders.
-            if (hit.transform == transform || hit.transform.IsChildOf(transform))
+            // Ignore the robot's own colliders.
+            if (hit.transform == transform ||
+                hit.transform.IsChildOf(transform))
                 continue;
+
+            // Ignore the target light's colliders.
             if (hit.collider.GetComponentInParent<RandomLight>() == light)
                 continue;
+
+            Debug.DrawLine(origin, hit.point, Color.red, 0.2f);
+
+            Debug.Log("Vision blocked by: " + hit.collider.name +
+                      " when looking at: " + light.name);
 
             return false;
         }
 
+        Debug.DrawLine(origin, light.transform.position, Color.green, 0.2f);
+
         return true;
     }
+
 
     IEnumerator LookAround()
     {
