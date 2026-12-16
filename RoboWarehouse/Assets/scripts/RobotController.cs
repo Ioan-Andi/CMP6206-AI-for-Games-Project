@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
+[RequireComponent(typeof(RobotCollisionAvoidance))]
 public class RobotController : MonoBehaviour
 {
     public enum RobotState
@@ -16,6 +17,7 @@ public class RobotController : MonoBehaviour
     public Transform deliveryPoint;
     public Transform chargingPoint;
     public Transform[] palletLocations;
+    public RobotCollisionAvoidance collisionAvoidance;
 
     [Header("Movement")]
     [Min(0.01f)] public float movementSpeed = 2f;
@@ -45,6 +47,8 @@ public class RobotController : MonoBehaviour
 
     private void Start()
     {
+        collisionAvoidance = GetComponent<RobotCollisionAvoidance>();
+
         if (pathfinder == null || pathfinder.grid == null ||
             collectionPoint == null || deliveryPoint == null || chargingPoint == null)
         {
@@ -242,30 +246,26 @@ public class RobotController : MonoBehaviour
         return length;
     }
 
+
     private IEnumerator FollowPath(List<Vector3> path)
     {
-        foreach (Vector3 waypoint in path)
-        {
-            Vector3 target = GroundPosition(waypoint);
-            while (transform.position != target)
-            {
-                Vector3 before = transform.position;
-                Vector3 direction = target - before;
-                if (direction.sqrMagnitude > Epsilon * Epsilon)
+        yield return StartCoroutine(
+            collisionAvoidance.FollowPath(
+                pathfinder,
+                path,
+                movementSpeed,
+                rotationSpeed,
+                distanceTravelled =>
                 {
-                    Quaternion facing = Quaternion.LookRotation(direction);
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation,
-                        facing, Mathf.Max(1f, rotationSpeed) * Time.deltaTime);
+                    battery = Mathf.Max(
+                        0f,
+                        battery - distanceTravelled * DrainRate
+                    );
                 }
-
-                transform.position = Vector3.MoveTowards(before, target,
-                    Mathf.Max(0.01f, movementSpeed) * Time.deltaTime);
-                float distanceMoved = Vector3.Distance(before, transform.position);
-                battery = Mathf.Clamp(battery - distanceMoved * DrainRate, 0f, 100f);
-                yield return null;
-            }
-        }
+            )
+        );
     }
+
 
     private void SetCarrying(bool value)
     {

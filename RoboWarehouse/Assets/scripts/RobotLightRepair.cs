@@ -2,9 +2,11 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
+[RequireComponent(typeof(RobotCollisionAvoidance))]
 public class RobotLightRepair : MonoBehaviour
 {
     public enum RobotState { Patrolling, Searching, MovingToLight, Repairing }
+    public RobotCollisionAvoidance collisionAvoidance;
 
     [Header("Pathfinding")]
     public AStarPathfinder pathfinder;
@@ -41,6 +43,8 @@ public class RobotLightRepair : MonoBehaviour
 
     void Start()
     {
+        collisionAvoidance = GetComponent<RobotCollisionAvoidance>();
+
         if (pathfinder == null)
         {
             Debug.LogError("Robot requires an AStarPathfinder!", this);
@@ -68,7 +72,7 @@ public class RobotLightRepair : MonoBehaviour
             currentState = RobotState.Patrolling;
             ScanForBrokenLights(true);
 
-            // Patrol movement can be interrupted as soon as a light is detected.
+            // patrol movement can be interrupted as soon as a light is detected.
             if (targetLight == null && patrolPoints != null && patrolPoints.Length > 0)
             {
                 Transform point = patrolPoints[patrolIndex];
@@ -82,7 +86,7 @@ public class RobotLightRepair : MonoBehaviour
                 }
             }
 
-            // At a patrol stop, turn around and actively look for broken lights.
+            // at a patrol stop, turn around and actively look for broken lights.
             if (targetLight == null)
             {
                 currentState = RobotState.Searching;
@@ -126,7 +130,6 @@ public class RobotLightRepair : MonoBehaviour
 
             if (distance > visionRange || distance >= closestDistance) continue;
 
-            // allows detection of overhead lights
             Vector3 forward = transform.forward;
             forward.y = 0f;
             if (direction.sqrMagnitude > 0.0001f &&
@@ -166,12 +169,12 @@ public class RobotLightRepair : MonoBehaviour
 
         foreach (RaycastHit hit in hits)
         {
-            // Ignore the robot's own colliders.
+            // ignore the robot's own colliders.
             if (hit.transform == transform ||
                 hit.transform.IsChildOf(transform))
                 continue;
 
-            // Ignore the target light's colliders.
+            // ignore the target light's colliders.
             if (hit.collider.GetComponentInParent<RandomLight>() == light)
                 continue;
 
@@ -317,37 +320,31 @@ public class RobotLightRepair : MonoBehaviour
         return new Vector3(position.x, transform.position.y, position.z);
     }
 
-    IEnumerator FollowPath(List<Vector3> path, bool searchWhileMoving)
+
+    IEnumerator FollowPath(
+    List<Vector3> path,
+    bool searchWhileMoving)
     {
-        if (path == null || path.Count == 0) yield break;
-
-        foreach (Vector3 waypoint in path)
-        {
-            Vector3 target = GroundPosition(waypoint);
-
-            while (Vector3.Distance(transform.position, target) > 0.05f)
-            {
-                if (searchWhileMoving)
+        yield return StartCoroutine(
+            collisionAvoidance.FollowPath(
+                pathfinder,
+                path,
+                movementSpeed,
+                rotationSpeed,
+                null,
+                () =>
                 {
+                    if (!searchWhileMoving)
+                        return false;
+
                     ScanForBrokenLights();
-                    if (targetLight != null) yield break;
+
+                    return targetLight != null;
                 }
-
-                Vector3 direction = (target - transform.position).normalized;
-                if (direction.sqrMagnitude > 0.001f)
-                {
-                    Quaternion targetRotation = Quaternion.LookRotation(direction);
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation,
-                        targetRotation, Mathf.Max(1f, rotationSpeed) * Time.deltaTime);
-                }
-
-                transform.position = Vector3.MoveTowards(transform.position,
-                    target, Mathf.Max(0.01f, movementSpeed) * Time.deltaTime);
-
-                yield return null;
-            }
-        }
+            )
+        );
     }
+
 
     // field of view and repair range in scene
     void OnDrawGizmosSelected()

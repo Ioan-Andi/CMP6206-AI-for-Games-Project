@@ -29,7 +29,7 @@ Transform:
   m_GameObject: {fileID: 4101669402929089872}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.71094, y: 1.08, z: 65.39}
+  m_LocalPosition: {x: -3.948413, y: 1.2700033, z: 46.14083}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -131,10 +131,69 @@ MonoBehaviour:
   pathfinder: {fileID: 0}
   collectionPoint: {fileID: 0}
   deliveryPoint: {fileID: 0}
+  chargingPoint: {fileID: 0}
+  palletLocations:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   movementSpeed: 15
-  rotationSpeed: 180
+  rotationSpeed: 360
   collectionTime: 2
   deliveryTime: 2
+  retryDelay: 2
+  battery: 100
+  lowBatteryThreshold: 25
+  batteryDrainPerUnit: 0.1
+  chargePerSecond: 20
+  batteryReserve: 50
+  currentState: 0
+  carryingPallet: 0
+  currentTask: None
 --- !u!1 &8932417396663820107
 GameObject:
   m_ObjectHideFlags: 0

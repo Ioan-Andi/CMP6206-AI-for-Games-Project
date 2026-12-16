@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 189418099242268617}
   - component: {fileID: 3889810829456827199}
   m_Layer: 0
-  m_Name: Lense
+  m_Name: OrangeLense
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -143,7 +143,7 @@ Transform:
   m_GameObject: {fileID: 1377367882995039136}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 36.5511, y: 1.17, z: 65.49}
+  m_LocalPosition: {x: 20.414762, y: 1.27, z: 47.386093}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -248,21 +248,16 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
   movementSpeed: 15
   rotationSpeed: 360
   eyePoint: {fileID: 1203798260278756817}
   visionRange: 75
-  fieldOfView: 90
+  fieldOfView: 92
   obstacleMask:
     serializedVersion: 2
     m_Bits: 4294967295
   scanInterval: 0.1
-  repairDistance: 1.5
+  repairDistance: 2
   repairTime: 2
   retryDelay: 5
   currentState: 0
