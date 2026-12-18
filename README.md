@@ -21,7 +21,7 @@ Saving recordings of testing for video and show progress.
 
 7. References to sources used.  This must include graphics resources used such as models and textures, and code resources (websites, book, AI).
 
-Finite State Machine - https://youtu.be/NnH6ZK5jt7o?si=PX6qIJhtuQJHRfGf
+Finite State Machine (Pallet Robot) - https://youtu.be/NnH6ZK5jt7o?si=PX6qIJhtuQJHRfGf
 https://youtu.be/r-f-HiPa3WA?si=NVs9q8iSa4qjND6D
 
 Unity Navmesh Ai - https://youtu.be/CHV1ymlw-P8?si=6jeAA8Rlu_LgMPBE
@@ -30,9 +30,11 @@ https://youtu.be/SMWxCpLvrcc?si=ZCmS7Ifqstc_DnhQ
 
 A*Pathfinding - https://youtu.be/-L-WgKMFuhE?si=dlN08kbkOE9Ms_An
 
-Field of View - https://youtu.be/rQG9aUWarwE?si=hQgJ96HwPcrjB7Fv
+Field of View (maintenance robot) - https://youtu.be/rQG9aUWarwE?si=hQgJ96HwPcrjB7Fv
 https://youtu.be/73Dc5JTCmKI?si=1gz-nxlG7Yxru9rN
 
-RayCasting - https://youtu.be/B34iq4O5ZYI?si=9bD2aX6dFM3OUaXh
+RayCasting (maintenance robot) - https://youtu.be/B34iq4O5ZYI?si=9bD2aX6dFM3OUaXh
 
-Patroling - https://youtu.be/9BtvtHoFoVo?si=OM5DE6G6GzyCgaUM
+Patroling (Maintenance robot) - https://youtu.be/9BtvtHoFoVo?si=OM5DE6G6GzyCgaUM
+
+Roaming (cleaning robot) - https://youtu.be/2xrHoWTb2vk?si=tsCgzNnP5c1GiINw

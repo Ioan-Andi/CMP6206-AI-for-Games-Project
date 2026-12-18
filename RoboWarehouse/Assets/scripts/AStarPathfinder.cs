@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System.Collections.Generic;
 
@@ -9,8 +8,7 @@ public class AStarPathfinder : MonoBehaviour
     public List<Vector3> FindPath(
         Vector3 startPosition,
         Vector3 targetPosition,
-        System.Func<Vector3, 
-        Vector3, bool> canTraverse = null)
+        System.Func<Vector3, Vector3, bool> canTraverse = null)
     {
         Node startNode = grid.GetNodeFromWorldPoint(startPosition);
         Node targetNode = grid.GetNodeFromWorldPoint(targetPosition);
@@ -58,15 +56,9 @@ public class AStarPathfinder : MonoBehaviour
                 if (closedSet.Contains(neighbour))
                     continue;
 
-                Vector3 from = currentNode == startNode
-                ? startPosition
-                : currentNode.worldPosition;
-
-                if (canTraverse != null &&
-                    !canTraverse(from, neighbour.worldPosition))
-                {
+                Vector3 from = currentNode == startNode ? startPosition : currentNode.worldPosition;
+                if (canTraverse != null && !canTraverse(from, neighbour.worldPosition))
                     continue;
-                }
 
                 int newCost = currentNode.gCost +
                     GetDistance(currentNode, neighbour);

@@ -44,11 +44,33 @@ public class RobotController : MonoBehaviour
 
     private const float Epsilon = 0.0001f;
     private bool chargeSucceeded;
+    private RobotStatusDisplay display;
+    private string destinationName = "";
+
+    private void LateUpdate()
+    {
+        if (display == null) return;
+        string status;
+        switch (currentState)
+        {
+            case RobotState.MovingToCollection: status = "Going to collect"; break;
+            case RobotState.Collecting: status = "Collecting pallet"; break;
+            case RobotState.MovingToDelivery: status = "Carrying pallet"; break;
+            case RobotState.Delivering: status = "Delivering pallet"; break;
+            case RobotState.MovingToCharger: status = "Going to charger"; break;
+            case RobotState.Charging: status = "Charging"; break;
+            case RobotState.Blocked: status = "Blocked"; break;
+            default: status = "Idle"; break;
+        }
+        if (currentState == RobotState.Idle || currentState == RobotState.Blocked) display.ClearRoute();
+        display.SetStatus(status, battery);
+        display.SetDestinationName(currentState == RobotState.Idle ? "" : destinationName);
+    }
 
     private void Start()
     {
         collisionAvoidance = GetComponent<RobotCollisionAvoidance>();
-
+        display = GetComponent<RobotStatusDisplay>();
         if (pathfinder == null || pathfinder.grid == null ||
             collectionPoint == null || deliveryPoint == null || chargingPoint == null)
         {
@@ -68,6 +90,7 @@ public class RobotController : MonoBehaviour
         {
             currentState = RobotState.Idle;
             currentTask = "None";
+            destinationName = "";
 
             // decide if can do another job before needing to recharge
             if (battery < 100f - Epsilon && battery <= lowBatteryThreshold)
@@ -134,16 +157,30 @@ public class RobotController : MonoBehaviour
             }
 
             Debug.Log("New job: " + currentTask, this);
+            destinationName = pickup.name;
             currentState = RobotState.MovingToCollection;
             yield return StartCoroutine(FollowPath(pickupPath));
+            if (!collisionAvoidance.ReachedDestination)
+            {
+                currentState = RobotState.Blocked;
+                Debug.LogWarning("Pickup interrupted: unable to continue movement.", this);
+                yield break;
+            }
 
             currentState = RobotState.Collecting;
             yield return new WaitForSeconds(Mathf.Max(0f, collectionTime));
             SetCarrying(true);
             Debug.Log("Pallet collected from " + pickup.name, this);
 
+            destinationName = dropoff.name;
             currentState = RobotState.MovingToDelivery;
             yield return StartCoroutine(FollowPath(deliveryPath));
+            if (!collisionAvoidance.ReachedDestination)
+            {
+                currentState = RobotState.Blocked;
+                Debug.LogWarning("Delivery interrupted: pallet remains on robot.", this);
+                yield break;
+            }
 
             currentState = RobotState.Delivering;
             yield return new WaitForSeconds(Mathf.Max(0f, deliveryTime));
@@ -173,6 +210,7 @@ public class RobotController : MonoBehaviour
     {
         chargeSucceeded = false;
         currentTask = "Recharge";
+        destinationName = chargingPoint.name;
         Vector3 start = transform.position;
         List<Vector3> route = FindRoute(start, chargingPoint);
         if (route == null)
@@ -192,6 +230,11 @@ public class RobotController : MonoBehaviour
 
         currentState = RobotState.MovingToCharger;
         yield return StartCoroutine(FollowPath(route));
+        if (!collisionAvoidance.ReachedDestination)
+        {
+            currentState = RobotState.Blocked;
+            yield break;
+        }
 
         currentState = RobotState.Charging;
         Debug.Log("Charging battery...", this);
@@ -246,26 +289,15 @@ public class RobotController : MonoBehaviour
         return length;
     }
 
-
     private IEnumerator FollowPath(List<Vector3> path)
     {
-        yield return StartCoroutine(
-            collisionAvoidance.FollowPath(
-                pathfinder,
-                path,
-                movementSpeed,
-                rotationSpeed,
-                distanceTravelled =>
-                {
-                    battery = Mathf.Max(
-                        0f,
-                        battery - distanceTravelled * DrainRate
-                    );
-                }
-            )
-        );
+        yield return StartCoroutine(collisionAvoidance.FollowPath(
+            pathfinder, path, movementSpeed, rotationSpeed,
+            distance => battery = Mathf.Max(0f, battery - distance * DrainRate),
+            null,
+            distance => distance * DrainRate <= battery + Epsilon
+        ));
     }
-
 
     private void SetCarrying(bool value)
     {

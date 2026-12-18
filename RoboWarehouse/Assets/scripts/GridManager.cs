@@ -125,7 +125,6 @@ public class GridManager : MonoBehaviour
                 if (!neighbour.walkable)
                     continue;
 
-                // Prevent diagonal corner cutting.
                 if (x != 0 && y != 0)
                 {
                     if (!grid[node.gridX + x, node.gridY].walkable ||
